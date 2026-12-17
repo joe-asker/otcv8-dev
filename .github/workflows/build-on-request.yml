@@ -170,8 +170,10 @@ jobs:
       with:
           submodules: recursive
 
-    - name: Get latest CMake
+    - name: Get CMake 3.31
       uses: lukka/get-cmake@latest
+      with:
+        cmakeVersion: '3.31.6'
 
     - name: Ubuntu - install opengl lua5.1 luajit
       run: sudo apt update && sudo apt install -y libglew-dev liblua5.1-0-dev libluajit-5.1-dev
