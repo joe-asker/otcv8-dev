@@ -28,6 +28,16 @@ jobs:
         Add-Content -Path $env:GITHUB_PATH -Value $dir
         & "$dir\7z.exe" | Select-Object -First 2
 
+    - name: Put pkgconf on PATH for vcpkg
+      shell: pwsh
+      run: |
+        $msys = "C:\msys64"
+        if (-not (Test-Path "$msys\usr\bin\pacman.exe")) { throw "msys2 not present on this image" }
+        & "$msys\usr\bin\pacman.exe" -Sy --noconfirm --needed mingw-w64-x86_64-pkgconf
+        if (-not (Test-Path "$msys\mingw64\bin\pkgconf.exe")) { throw "pkgconf not installed" }
+        Add-Content -Path $env:GITHUB_PATH -Value "$msys\mingw64\bin"
+        & "$msys\mingw64\bin\pkgconf.exe" --version
+
     - name: Run vcpkg
       uses: lukka/run-vcpkg@v7
       with:
