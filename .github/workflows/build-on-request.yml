@@ -57,6 +57,14 @@ jobs:
           otclient_dx.exe
         if-no-files-found: error
 
+    - name: Upload symbols
+      uses: actions/upload-artifact@v2
+      with:
+        name: Download-symbols
+        path: |
+          vc16/**/*.pdb
+        if-no-files-found: warn
+
   Android:
     name: Build android version
     runs-on: windows-2019
@@ -105,7 +113,7 @@ jobs:
 
   Mac:
     name: Build mac os version
-    runs-on: 	macos-11
+    runs-on: macos-11
     timeout-minutes: 120
 
     steps:

@@ -51,12 +51,20 @@ const char* demangle_name(const char* name)
 #else
     size_t len;
     int status;
-    static char buffer[1024];
+    // 1024 bytes is not enough for every name in a stack: one longer name used to
+    // overrun this buffer and abort the crash handler inside itself, which threw
+    // away the report. Copy at most sizeof(buffer)-1 bytes and keep the original
+    // name when demangling fails, instead of returning whatever the last call left.
+    static char buffer[4096];
     char* demangled = abi::__cxa_demangle(name, 0, &len, &status);
-    if(demangled) {
-        strcpy(buffer, demangled);
-        free(demangled);
-    }
+    if(!demangled)
+        return name;
+    size_t size = strlen(demangled);
+    if(size >= sizeof(buffer))
+        size = sizeof(buffer) - 1;
+    memcpy(buffer, demangled, size);
+    buffer[size] = '\0';
+    free(demangled);
     return buffer;
 #endif
 }

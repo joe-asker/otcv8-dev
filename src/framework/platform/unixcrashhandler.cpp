@@ -39,6 +39,14 @@
 
 void crashHandler(int signum, siginfo_t* info, void* secret)
 {
+    // A second fault inside this handler used to re-enter it and fill the report
+    // with its own frames, losing the frames that actually crashed. If that ever
+    // happens again, leave the report we already wrote and die quietly.
+    static volatile sig_atomic_t alreadyInHandler = 0;
+    if(alreadyInHandler)
+        _exit(1);
+    alreadyInHandler = 1;
+
     g_logger.error("Application crashed");
 
     std::stringstream ss;
