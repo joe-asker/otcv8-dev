@@ -17,12 +17,23 @@ jobs:
       uses: microsoft/setup-msbuild@v1.0.2
       id: setup_msbuild
 
+    - name: Put 7-Zip on PATH for vcpkg
+      shell: pwsh
+      run: |
+        $dir = "C:\Program Files\7-Zip"
+        if (-not (Test-Path "$dir\7z.exe")) {
+          choco install 7zip -y --no-progress
+        }
+        if (-not (Test-Path "$dir\7z.exe")) { throw "7-Zip not found" }
+        Add-Content -Path $env:GITHUB_PATH -Value $dir
+        & "$dir\7z.exe" | Select-Object -First 2
+
     - name: Run vcpkg
       uses: lukka/run-vcpkg@v7
       with:
         vcpkgDirectory: ${{ runner.workspace }}/vcpkg/
         vcpkgTriplet: x86-windows-static
-        vcpkgGitCommitId: 9eec002df1cd109f8f104cd966a763daf9751489
+        vcpkgGitCommitId: 3b3bd424827a1f7f4813216f6b32b6c61e386b2e
         vcpkgArguments: >
           boost-iostreams boost-asio boost-beast boost-system boost-variant boost-lockfree boost-process boost-program-options boost-uuid boost-filesystem
           luajit glew physfs openal-soft libogg libvorbis zlib libzip bzip2 openssl
