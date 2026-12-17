@@ -1,0 +1,11 @@
+name: Label probe
+on: [workflow_dispatch]
+jobs:
+  p:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, windows-2022, windows-2025, macos-13, macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+    - run: echo ok on ${{ matrix.os }}
